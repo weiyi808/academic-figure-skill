@@ -1,0 +1,239 @@
+# 论文笔记：Semantic-Conditioned Voxel Mapping for Robust Multi-Sensor Indoor Localization（规划稿）
+
+## 元信息
+
+| 项目 | 内容 |
+|---|---|
+| 论文类型 | 规划稿 / 期刊扩展方向 |
+| 目标期刊 | T-Mech 方向（可扩展到专题论文） |
+| 当前基础 | 现有 Sem-VoxelMap 稿件 |
+| 规划主线 | 从“语义驱动前端残差路由”扩展为“分层注册 + 退化保护 + 对象实例闭环”的多模态室内定位系统 |
+
+## 论文解析树
+
+## 1. 摘要 Abstract
+
+### Task（任务）
+面向复杂室内环境的多模态定位与建图，研究如何在退化结构、弱平面约束和对象稀疏/密集交替出现的场景中，实现稳定、实时且具全局一致性的定位系统。
+
+### Previous methods 的技术难点
+- 传统 voxel-based localization 主要依赖 plane-dominant 几何约束，在 hallway、面对墙体、楼梯和复杂物体场景下容易退化。
+- 现有语义方法多数只在高层辅助使用，较少直接参与前端匹配方式选择、退化保护和全局对象闭环。
+
+### Key insight / Motivation（一句话）
+- Insight 一句话: 不同场景阶段应采用不同层级的匹配与注册策略：平面充分时以平面主导，平面不足时以对象辅助，极端退化时进入局部累计与延迟注册模式。
+- 收益一句话: 通过“平面主注册 + 对象辅助恢复 + 实例级强闭环”的分层 pipeline，可以同时兼顾实时性、鲁棒性与全局一致性。
+
+### Technical contributions（规划）
+- Contribution 1: 构建统一语义体素图与对象实例图的双层表示。  
+  收益: 保留 voxel 前端的高效性，同时为对象窗口注册与全局闭环提供上层结构。
+- Contribution 2: 提出基于可观测性评估的多模式注册机制。  
+  收益: 在平面主导、对象辅助、退化保护三种模式间切换，减少错误强更新带来的漂移。
+- Contribution 3: 引入对象窗口注册与语义-空间实例关联，并进一步形成全局强闭环约束。  
+  收益: 在长时间运行和重复场景中增强全局一致性与重定位能力。
+
+### Experiment（预期实验结论）
+- 在 hallway、staircase、面对墙体、局部对象稀疏等复杂室内场景中，相比 plane-only 或仅 voxel 前端方案更鲁棒。
+- 在存在重复对象布局和回访场景中，实例级闭环可显著降低长期漂移。
+
+## 2. 引言 Introduction
+
+### Task and application
+- 面向 LiDAR / IMU / Camera 协同的室内自主定位与建图。
+- 典型应用包括：室内巡检、走廊-楼梯连通环境导航、复杂办公楼采集平台、重复路线任务。
+
+### Previous methods 的技术难点（展开）
+
+#### Challenge 1: 平面依赖过强
+- Previous method: plane-centric voxel odometry / LiDAR localization
+- Limitation / Failure cases: 面对墙体、长走廊、单面大平面场景中容易出现约束退化与漂移。
+- Technical reason: 可观测自由度不足，平面法向单一，位姿更新主要依赖少数方向的约束。
+
+#### Challenge 2: 对象信息未真正进入注册主链
+- Previous method: 语义仅用于高层过滤、后处理或简单类别加权。
+- Limitation / Failure cases: 当平面信息不足时，系统无法自然切换到以对象为主的补充约束模式。
+- Technical reason: 对象尚未被显式建模为窗口级、实例级的几何-语义节点，无法支撑局部恢复和全局闭环。
+
+#### Challenge 3: 极端退化场景缺少保护机制
+- Previous method: 在只有墙体或新信息极少时仍尝试强配准。
+- Limitation / Failure cases: 容易把短时弱约束误当作高可信观测，导致直接漂移。
+- Technical reason: 缺少“暂缓更新—局部累计—延迟注册”的保护逻辑。
+
+### Our pipeline（解决路径）
+- 一句话总述关键创新/insight: 构建一个从体素级快速注册、到对象窗口恢复、再到实例级强闭环的分层多模态定位系统。
+- Contribution 1: 解决统一表示问题 / 通过 semantic voxel map + object instance map 双层表示实现 / 优势是兼顾实时前端与上层结构表达。
+- Contribution 2: 解决退化场景下不应一味强更新的问题 / 通过模式切换与退化保护实现 / 优势是降低面对墙体等极端场景时的瞬时漂移风险。
+- Contribution 3: 解决长期运行中的大漂移与重定位问题 / 通过对象窗口注册与实例级闭环实现 / 优势是增强全局一致性。
+
+### Cool demos / applications
+- hallway-staircase 连续采集
+- facing-wall 极端退化恢复
+- repeated indoor route relocalization
+- object-assisted long-range correction
+
+## 3. 方法 Method
+
+### Overview
+
+### Specific task
+- Input: LiDAR、IMU、Camera 及对象/语义观测。
+- Output: 局部高频位姿、全局一致轨迹、语义体素地图、对象实例图。
+
+### Method steps
+1. Step 1 多模态输入与语义提升，构建统一语义体素图和对象候选。
+2. Step 2 可观测性评估与模式选择，在平面主导 / 对象辅助 / 退化保护三种模式间切换。
+3. Step 3 基于 ESKF-style 后端进行位姿更新，并在对象窗口与全局实例图上补充注册与闭环。
+
+### Pipeline modules
+
+#### Module 1: 多模态输入与状态传播
+- Motivation: 在前端开始前获得稳定的预测状态和统一时空对齐的观测。
+- Implementation: IMU propagation、LiDAR deskew、图像语义/对象提升到 3D。
+- Mechanism（为何有效）: 提供后续 frame-to-map 与 object-window registration 的统一初值。
+- Technical advantage: 维持系统连续性，尤其适合短时退化阶段。
+
+#### Module 2: 统一语义体素图
+- Motivation: 保持 voxel 前端的高效性，同时将语义信息带入前端。
+- Implementation: voxel 中维护 geometry statistics、semantic distribution、可观测性分数、可选匹配方式统计。
+- Mechanism: 体素作为局部几何与语义载体，支撑快速注册。
+- Technical advantage: 保留现有系统高效索引和增量更新特性。
+
+#### Module 3: 对象候选提取与对象图
+- Motivation: 当平面信息不足时，需要更高层的结构支持。
+- Implementation: 从当前帧/局部窗口提取对象候选，记录类别、位置、bbox、mask/extent。
+- Mechanism: 对象提供粗范围和补充约束来源，可作为窗口级与全局级节点。
+- Technical advantage: 弥补纯几何体素在非平面和弱平面区域的不足。
+
+#### Module 4: 可观测性评估与模式选择
+- Motivation: 不同场景不应采用同一种注册策略。
+- Implementation: 依据平面数量、法向分布、对象支持度、当前帧新信息量、历史稳定性等指标，选择三种模式：
+  - Mode A: Plane-dominant registration
+  - Mode B: Object-assisted registration
+  - Mode C: Degeneracy protection / local accumulation
+- Mechanism:
+  - 平面充分时，用平面做主注册；
+  - 平面不足时，用对象给出粗范围并增强局部约束；
+  - 极端退化时暂缓强更新，转入局部累计与延迟注册。
+- Technical advantage: 避免“只看到墙体时仍强行优化”的漂移问题。
+
+#### Module 5: 帧间 / 局部地图注册（快速前端）
+- Motivation: 保证高频位姿估计。
+- Implementation: 基于 voxel map 和当前模式，进行 frame-to-map registration，并用 ESKF-style backend 更新状态。
+- Mechanism:
+  - Mode A 以平面主导；
+  - Mode B 中对象约束只辅助，不直接完全替代前端；
+  - Mode C 中限制位姿更新幅度，以 IMU 维持短时连续性。
+- Technical advantage: 兼顾实时性与退化保护。
+
+#### Module 6: 对象窗口注册
+- Motivation: 单帧对象不稳时，需要累积近几帧信息。
+- Implementation: 构建 object window，基于对象语义、位置、bbox / IoU、空间重叠等进行累计注册。
+- Mechanism: 将“弱单帧对象信息”转化为“更稳的窗口级对象支持”。
+- Technical advantage: 适合 hallway、面对墙体后重新出现对象时的恢复。
+
+#### Module 7: 语义-空间实例关联
+- Motivation: 若要形成强闭环，必须将跨帧对象确认成实例。
+- Implementation: 使用对象语义、位置距离、IoU、bbox containment、多帧一致性进行实例关联。
+- Mechanism: 将对象候选逐步提升为稳定实例节点。
+- Technical advantage: 为全局闭环提供强约束基础。
+
+#### Module 8: 全局对象强闭环与优化
+- Motivation: 解决长期漂移与重复场景重定位问题。
+- Implementation: 基于实例语义分布、实例共现关系、空间布局构造闭环候选，再经局部几何验证后加入全局优化。
+- Mechanism: 对象实例作为高层稳定锚点，补充传统 scan-based 闭环。
+- Technical advantage: 增强长期一致性与回环鲁棒性。
+
+#### Module 9: 地图与实例更新
+- Motivation: 完成系统闭环。
+- Implementation: 更新 voxel map、object instance map 以及相关统计量。
+- Mechanism: 位姿越稳，地图和实例越准；地图和实例越准，后续注册越稳。
+- Technical advantage: 形成从局部注册到全局一致性的正反馈。
+
+## 4. 实验 Experiments
+
+### Comparison experiments（规划）
+- 与原始 Sem-VoxelMap / plane-only 版本比较。
+- 与仅 voxel 前端、不含对象辅助与不含退化保护的版本比较。
+- 与加入对象窗口但不做实例闭环的版本比较。
+
+### Ablation studies（规划）
+- 去掉 Mode B（对象辅助）后的影响。
+- 去掉 Mode C（退化保护）后的影响。
+- 去掉对象窗口注册后的影响。
+- 去掉实例级强闭环后的影响。
+
+### 关键实验设计
+- 场景 1: hallway / staircase 正常场景  
+  目标：验证 Mode A 主导时系统仍保持高精度。
+- 场景 2: facing-wall 极端退化场景  
+  目标：验证退化保护与局部累计机制是否避免瞬时漂移。
+- 场景 3: 对象重新进入视野后的恢复场景  
+  目标：验证对象窗口注册的恢复效果。
+- 场景 4: 重复回访场景  
+  目标：验证实例级闭环对长期漂移的抑制效果。
+
+### 评估指标（规划）
+- 局部定位误差 / ATE / RPE
+- long-range drift
+- tracking success rate
+- degeneracy recovery time
+- loop closure success
+- runtime breakdown
+
+## 5. 局限性 Limitation（规划）
+
+- 局限性 1: 对象检测/语义质量仍会影响上层对象图质量。  
+  为何存在: 对象窗口注册与实例关联依赖于稳定的语义/实例候选。
+- 局限性 2: 模式切换阈值可能存在场景依赖。  
+  为何存在: 平面充分、对象充分、退化保护触发等仍需要统计指标与阈值定义。
+- 局限性 3: 全局实例闭环会增加系统复杂度与计算负担。  
+  为何存在: 需要跨帧维护实例图并执行候选闭环匹配。
+- 局限性 4: 当前框架更偏室内结构化环境，极端动态环境和大尺度室外场景仍需进一步扩展。  
+  为何存在: 当前对象支持、场景分布和退化保护逻辑主要围绕复杂室内环境设计。
+
+## 关键模块关系（规划图草稿）
+
+### Figure 1: 改进版 Pipeline Overview（规划）
+
+说明:  
+主链为：
+
+Multi-Modal Inputs → State Propagation & Semantic Lifting → Unified Semantic Voxel Map + Object Candidates → Observability Assessment & Mode Selection → Frame-to-Map Registration → ESKF State Update → Object Window Registration → Semantic-Spatial Instance Association → Global Object Loop Closure → Map & Instance Update
+
+### Figure 2: 三种模式示意图（规划）
+- Mode A: 平面主导
+- Mode B: 对象辅助
+- Mode C: 退化保护与局部累计
+
+### Figure 3: 对象窗口注册与实例闭环示意图（规划）
+- 单帧对象候选
+- 窗口级对象融合
+- 实例确认
+- 闭环构造
+
+## 规划中的关键问题
+
+- 问题 1：什么时候平面足够？  
+  需要定义 plane support / normal diversity / observability score
+- 问题 2：什么时候对象能介入？  
+  需要定义 object support / object confidence / multi-frame consistency
+- 问题 3：什么时候进入退化保护？  
+  需要定义 facing-wall / single-plane / low-information condition
+- 问题 4：什么时候触发全局实例闭环？  
+  需要定义 instance confidence / semantic-spatial consistency / revisit evidence
+
+## 当前规划的实现顺序
+
+### Phase 1
+- 替换 IEKF fusion 为 ESKF-style 后端
+- 实现三模式切换逻辑
+- 实现退化保护与局部累计
+
+### Phase 2
+- 实现对象候选提取
+- 实现对象窗口注册
+- 实现语义-空间实例关联
+
+### Phase 3
+- 实现实例级强闭环
+- 实现全局优化与长期一致性验证

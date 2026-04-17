@@ -1,0 +1,66 @@
+Reviewer: 1
+
+Comments to the Author
+This paper propose a semantic-enhanced LiDAR-inertial SLAM framework that incorporates object-level semantic constraints to address the challenge of degenerate environments, such as long corridors, open plazas, and textureless indoor spaces. The method uses vision-language foundation models for zero-shot semantic segmentation and factor graph for SLAM optimization. The paper is well-written and addresses a problem of significant practical importance for real-world robotic navigation. The architecture is clearly motivated, and the experimental evaluation on benchmark and self-collected data are thorough. However, addressing the following points can help clarify the proposed methodology:
+
+1. The multi-modal confidence-aware semantic transfer module relies on three large foundation models (RAM, Grounding DINO, SAM) executed sequentially. What is the total computational cost of this semantic preprocessing pipeline, and is it feasible for real-time deployment on resource-constrained robotic platforms?
+
+2. The constant value of 10 in weighting function f(lambda) = lambda / (lambda + 10) is described as reflecting " typical magnitude of Hessian eigenvalues in our registration setting." Please discuss the sensitivity of the system to parameter choice. How does performance vary if constant is changed, and can it be adaptively tuned based on scene characteristics?
+
+3. The dynamic object filtering relies on a fixed threshold of 0.2 meters for the deviation between ICP-estimated and IMU pre-integrated relative motions. How was this threshold determined, and how robust is the system to variations in this value? In highly dynamic environments with many moving objects, does this simple thresholding approach remain effective?
+
+4. The real-world evaluation uses ArUco fiducial markers at the start and end of trajectories for ground-truth calibration. This only provides endpoint displacement and rotation error, which may not fully capture mid-trajectory drift or local inconsistencies. Discuss should be added on the limitations of this evaluation protocol and whether additional ground-truth sources (e.g., motion capture or RTK-GPS) could provide a more comprehensive assessment.
+
+5. Deep learning models used for perception are known to be susceptible to adversarial perturbations and domain shift, e.g., 'Beetle antennae search: Using biomimetic foraging behaviour of beetles to fool a well-trained neuro-intelligent system'. Additionally, the optimization components of the framework could benefit from more robust solvers. For example, 'BAS-ADAM: An ADAM based approach to improve the performance of beetle antennae search optimizer' proposes efficient optimization strategies that could be relevant. Please discuss how the proposed system handles potential failure modes in the semantic perception pipeline and whether alternative optimization strategies could improve convergence in severely degenerate cases.
+
+6. The paper demonstrates strong results on indoor degenerate scenarios but provides limited evaluation in large-scale outdoor environments with diverse object categories. Can the proposed method generalize to highway driving, off-road terrain, or urban canyon scenarios where object distributions and degeneracy patterns differ substantially from the tested environments?
+
+
+Reviewer: 2
+
+Comments to the Author
+The manuscript proposes an object-level semantic registration method to achieve semantic-enhanced LiDAR-inertial SLAM, thereby improving the robustness and stability of the system in degraded environments. From the perspective of its main contributions, the manuscript's innovation is not significant; most of it is based on existing methods and does not represent a substantial incremental innovation. The experimental design also requires significant adjustments.
+
+The main comments are as follows:
+
+1. Contribution 1: Developing a semantically enhanced LiDAR-inertial SLAM system, using the geometric features of semantic objects as structural constraints, is clearly not a particularly valuable new discovery.
+
+2. Regarding the selection of comparison objects, the core of this paper is to utilize semantic information to enhance LiDAR-inertial SLAM, but the comparison objects in the publicly available dataset experiments are not semantic SLAMs, which is unfair. The paper should compare its algorithm with SOTA semantic SLAM algorithms to demonstrate its performance.
+
+3. The paper does not provide a reasonable explanation for the less-than-ideal results in the GNSS-denial01 sequence in the public dataset experiments. The data description in Table 1 only emphasizes that GNSS is unavailable in this specific scenario. Does this mean GNSS is available in other indoor scenarios? Further clarification is needed.
+
+4. In the ablation experiment, why is our algorithm compared to point-to-plane ICP instead of simply removing the object-level semantic registration module from our algorithm?
+
+5. The use of hyphens ("-") in the table is unnecessary; readers should understand their meaning.
+
+Reviewer: 3
+
+Comments to the Author
+The work presents a solution to prevent trajectory drift in LiDAR-based SLAM systems, particularly in featureless environments with low geometric and semantic structure. The proposed method introduces a semantically enhanced LiDAR-IMU SLAM framework that leverages object-level semantics to extract geometric constraints. It uses VLMs to assign semantic labels to point clouds and to calculate degradation values, thereby retrieving geometric factors that are used to enhance the factor graph. The paper is well-written and sounds scientific. While the quality of the paper is fair, there are some comments to help the authors improve.
+
+Strengths:
+- The general idea of the paper is interesting and supports SOTA
+- Providing data for reproducible evaluations
+
+Weaknesses:
+- Computation cost seems to be very high
+- Complex sensor modality registration
+
+Comments:
+- The idea of the paper is interesting, but the motivation behind the work has not been clearly explained. Particularly, in the Introduction and Abstract, this needs to be highlighted more.
+
+- The idea behind LiDAR-SLAM systems is to provide dense, reliable point clouds to generate maps in real time. However, the proposed method uses a vision-based layer for semantic segmentation, which is primarily used in subsequent stages. Here, systems like SAM and RAM are highly computationally intensive methods that require several seconds to process the given image (depending on the hardware). How can this system be used for real-time, online SLAM?
+
+- My main concern is the stage at which visual and LiDAR point clouds need to be matched for semantic understanding. The data acquisition platform seems to be performing synchronization and alignment, but it needs to be clearer how this alignment occurs and how reliable it is. Some data regarding this would be very helpful.
+
+- Acronyms in the paper should be defined beforehand in the Introduction section. The abstract should remain standalone, and defining it there is not sufficient. Words like SLAM, LiDAR, etc. need to be defined.
+
+Reviewer: 4
+
+Comments to the Author
+I have conducted a thorough review of this manuscript. While the topic is relevant, I have significant concerns regarding its fundamental novelty, experimental fairness (especially the VLM overhead), and system robustness. Detailed comments are provided in the attached document.   
+
+AE Comments:
+Associate Editor
+Comments to the Author:
+Four reviews have been received for this manuscript with detailed and constructive review comments and suggestions from all reviewers. While it suggested for authors to make corresponding revisions and improvement based on valuable comments and suggestions given by all reviewers, it is suggested to the authors for paying special attention to the reviewers' comments on "From the perspective of its main contributions, the manuscript's innovation is not significant; most of it is based on existing methods and does not represent a substantial incremental innovation. The experimental design also requires significant adjustments"; "While the topic is relevant, I have significant concerns regarding its fundamental novelty, experimental fairness (especially the VLM overhead), and system robustness" etc. Based on all these valuable review comments and suggestions, further significant revisions and improvements in both technical contributions and professional English presentation are necessary for fitting in the high-quality request of consideration to the possible publication at the IEEE TIE.

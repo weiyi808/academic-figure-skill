@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="260" viewBox="0 0 680 260">
+  <defs>
+    <marker id="ah" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+      <polygon points="0 0, 7 3.5, 0 7" fill="#111"/>
+    </marker>
+    <style>
+      .b { fill:#fff; stroke:#111; stroke-width:1.4; }
+      .t { font: 13px Helvetica, Arial, sans-serif; fill:#111; }
+      .h { font: bold 15px Helvetica, Arial, sans-serif; fill:#111; }
+      .a { stroke:#111; stroke-width:1.2; fill:none; marker-end:url(#ah); }
+    </style>
+  </defs>
+  <text x="340" y="26" text-anchor="middle" class="h">Fig.1 — Heteroscedastic scene-graph matching</text>
+  <rect x="30" y="70" width="110" height="50" rx="4" class="b"/>
+  <text x="85" y="100" text-anchor="middle" class="t">Edge x_ij</text>
+  <rect x="180" y="62" width="130" height="66" rx="4" class="b"/>
+  <text x="245" y="95" text-anchor="middle" class="t">GNN / MLP</text>
+  <text x="245" y="112" text-anchor="middle" class="t">backbone</text>
+  <rect x="360" y="55" width="88" height="38" rx="3" class="b"/>
+  <text x="404" y="78" text-anchor="middle" class="t">s (logit)</text>
+  <rect x="360" y="100" width="88" height="38" rx="3" class="b"/>
+  <text x="404" y="123" text-anchor="middle" class="t">log ?²</text>
+  <rect x="500" y="55" width="150" height="83" rx="4" class="b"/>
+  <text x="575" y="82" text-anchor="middle" class="t">L_rank + L_NLL</text>
+  <text x="575" y="100" text-anchor="middle" class="t">temp. scaling</text>
+  <text x="575" y="118" text-anchor="middle" class="t">? ? 1/?²</text>
+  <line x1="140" y1="95" x2="180" y2="95" class="a"/>
+  <line x1="310" y1="85" x2="360" y2="74" class="a"/>
+  <line x1="310" y1="105" x2="360" y2="119" class="a"/>
+  <line x1="448" y1="74" x2="500" y2="85" class="a"/>
+  <line x1="448" y1="119" x2="500" y2="108" class="a"/>
+  <text x="340" y="200" text-anchor="middle" class="t">Optional: hierarchical scene graph as feature source (voxel–object–region)</text>
+  <text x="340" y="222" text-anchor="middle" class="t">Back end: g2o / Ceres robust or Mahalanobis edge with weight ?_ij</text>
+</svg>

@@ -1,0 +1,57 @@
+.env
+.env.*
+!.env.example
+!.env.docker.example
+.envrc
+
+.DS_Store
+
+# Node
+**/node_modules/
+**/dist/
+**/.vite/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Python
+**/__pycache__/
+**/*.pyc
+**/.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+**/.venv/
+**/venv/
+.python-version
+
+# IDE
+.vscode/
+.idea/
+
+# Logs
+*.log
+
+# Secrets and credentials
+*.pem
+*.key
+*.p12
+*.pfx
+*.crt
+*.cer
+*.csr
+*.der
+*.jks
+*.keystore
+*.kdbx
+**/secrets.*
+**/*secret*
+**/*credentials*
+credentials.json
+service-account*.json
+id_rsa
+id_ed25519
+
+# Generated outputs
+outputs/
+

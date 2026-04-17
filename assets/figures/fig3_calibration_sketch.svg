@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="300" viewBox="0 0 480 300">
+  <style>
+    .t { font: 12px Helvetica, Arial, sans-serif; fill: #111; }
+    .h { font: bold 14px Helvetica, Arial, sans-serif; fill: #111; }
+    .ax { stroke: #111; stroke-width: 1.2; fill: none; }
+    .d { stroke: #333; stroke-width: 1; stroke-dasharray: 4 3; fill: none; }
+  </style>
+  <text x="240" y="26" text-anchor="middle" class="h">Fig.3  Calibration sketch (ECE / reliability)</text>
+  <line x1="60" y1="240" x2="400" y2="240" class="ax"/>
+  <line x1="60" y1="240" x2="60" y2="50" class="ax"/>
+  <text x="400" y="258" class="t">mean predicted conf.</text>
+  <text x="20" y="150" class="t" transform="rotate(-90 20 150)">accuracy</text>
+  <line x1="60" y1="240" x2="400" y2="50" class="d"/>
+  <text x="300" y="70" class="t">ideal diagonal</text>
+  <polyline points="60,220 120,200 200,150 280,120 360,90" fill="none" stroke="#111" stroke-width="1.5"/>
+  <text x="320" y="130" class="t">reliability curve</text>
+  <text x="240" y="285" text-anchor="middle" class="t">Replace with real bins after experiments [TBD]</text>
+</svg>
